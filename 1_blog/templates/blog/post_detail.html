@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<article class="panel">
+  <a href="/">← All posts</a>
+  <h1 class="mt-3">{{ post.title }}</h1>
+  <p class="meta">{{ post.author }} · {{ post.created_at|date:"d M Y" }}</p>
+  {% if post.image %}<img class="img-fluid rounded-4 mb-4" src="{{ post.image.url }}" alt="{{ post.title }}">{% endif %}
+  <div class="text-break">{{ post.content|linebreaks }}</div>
+  {% if user == post.author %}
+    <hr>
+    <a class="btn btn-main" href="edit/">Edit</a>
+    <a class="btn btn-outline-danger rounded-pill" href="delete/">Delete</a>
+  {% endif %}
+</article>
+{% endblock %}

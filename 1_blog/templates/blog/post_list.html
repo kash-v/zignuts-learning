@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="display-5 mb-1">Stories and ideas</h1>
+<p class="meta mb-4">Fresh posts from our writers.</p>
+<form class="d-flex gap-2 mb-4">
+  <input class="form-control rounded-pill px-4" name="q" value="{{ request.GET.q }}" placeholder="Search posts" aria-label="Search posts">
+  <button class="btn btn-main">Search</button>
+</form>
+<div class="row g-4">
+  {% for post in post_list %}
+    <div class="col-md-6 col-lg-4">
+      <article class="post">
+        {% if post.image %}<img src="{{ post.image.url }}" alt="">{% else %}<div class="cover">{{ post.title|slice:":1"|upper }}</div>{% endif %}
+        <div class="p-3">
+          <h2 class="h5"><a class="stretched-link text-reset text-decoration-none" href="{{ post.get_absolute_url }}">{{ post.title }}</a></h2>
+          <p>{{ post.content|truncatewords:18 }}</p>
+          <div class="meta">{{ post.author }} · {{ post.created_at|date:"d M Y" }}</div>
+        </div>
+      </article>
+    </div>
+  {% empty %}
+    <p class="text-center meta py-5">No posts found.</p>
+  {% endfor %}
+</div>
+{% if is_paginated %}
+<div class="d-flex justify-content-center align-items-center gap-3 mt-4">
+  {% if page_obj.has_previous %}<a class="btn btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}&q={{ request.GET.q|urlencode }}">Previous</a>{% endif %}
+  <span class="meta">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+  {% if page_obj.has_next %}<a class="btn btn-outline-secondary" href="?page={{ page_obj.next_page_number }}&q={{ request.GET.q|urlencode }}">Next</a>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

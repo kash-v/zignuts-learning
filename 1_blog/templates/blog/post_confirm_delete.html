@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="panel">
+  <h1 class="h2 mb-4">Delete “{{ object.title }}”?</h1>
+  <form method="post" >{% csrf_token %}{{ form.as_p }}<button class="btn btn-danger">Delete post</button> <a class="btn btn-link" href="/">Cancel</a></form>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<title>TaskPro</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+<main class="container py-4" style="max-width:1040px">
+  <h1>TaskPro</h1>
+  <div id="message" role="status"></div>
+
+  <form id="auth" class="vstack gap-2">
+    <input class="form-control" name="username" placeholder="Username" required>
+    <input class="form-control" name="password" type="password" placeholder="Password" required>
+    <div><button class="btn btn-primary" value="login">Log in</button>
+    <button class="btn btn-outline-primary" value="register">Register</button></div>
+  </form>
+
+  <section id="dashboard" hidden>
+    <div class="text-end mb-2"><button id="logout" class="btn btn-outline-secondary btn-sm">Log out</button></div>
+    <div class="row g-4"><div class="col-lg-4">
+    <form id="task" class="vstack gap-2">
+      <h2 class="h5">Task details</h2>
+      <input class="form-control" name="title" placeholder="Title" required>
+      <textarea class="form-control" name="description" placeholder="Description"></textarea>
+      <label class="small text-secondary" for="due">Due date</label>
+      <input id="due" class="form-control" name="due_date" type="date" required>
+      <select class="form-select" name="priority"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+      <select class="form-select" name="status"><option value="pending">Pending</option><option value="completed">Completed</option></select>
+      <div><button class="btn btn-primary">Save task</button> <button type="reset" class="btn btn-secondary">Clear</button></div>
+    </form>
+    </div><div class="col-lg-8">
+    <form id="filters" class="input-group mb-3">
+      <input class="form-control" name="search" placeholder="Search by title">
+      <select class="form-select" name="status"><option value="">All</option><option value="completed">Completed</option><option value="pending">Pending</option></select>
+      <select class="form-select" name="priority"><option value="">Any priority</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
+      <button class="btn btn-outline-primary">Apply</button>
+    </form>
+    <ul id="list" class="list-group"></ul>
+    </div></div>
+  </section>
+</main>
+<style>
+  body { background:#eef0f8; color:#1e2233; min-height:100vh; }
+  h1 { font-weight:800; color:#4f46e5; }
+  #auth, #task, .list-group-item { background:#fff; border:0; border-radius:14px; box-shadow:0 4px 18px #1e22330f; }
+  #auth { max-width:380px; margin:3rem auto; padding:2rem; }
+  #task { padding:1.25rem; }
+  .btn-primary { background:#4f46e5; border-color:#4f46e5; }
+  .list-group { gap:.75rem; }
+  .list-group-item { border-left:5px solid #16a34a !important; padding:1rem 1.25rem; }
+  .list-group-item.medium { border-left-color:#d97706 !important; }
+  .list-group-item.high { border-left-color:#dc2626 !important; }
+  .done h3 { text-decoration:line-through; color:#777c8c; }
+  #list:empty::after { content:"No tasks to show."; text-align:center; color:#777c8c; padding:2rem; }
+  #filters { flex-wrap:wrap; gap:.5rem; }
+  #filters > * { flex:1 1 130px; width:auto; border-radius:8px !important; margin:0 !important; }
+</style>
+<script>
+const $ = id => document.getElementById(id);
+const auth = $("auth"), taskForm = $("task"), filters = $("filters");
+let editing = null;
+
+function show(text, type = "success") {
+  $("message").className = text ? "alert alert-" + type : "";
+  $("message").textContent = text;
+}
+function view() {
+  const loggedIn = !!sessionStorage.token;
+  auth.hidden = loggedIn;
+  $("dashboard").hidden = !loggedIn;
+  if (loggedIn) load();
+}
+async function api(url, method = "GET", body) {
+  const headers = {"Content-Type": "application/json"};
+  if (sessionStorage.token) headers.Authorization = "Bearer " + sessionStorage.token;
+  const res = await fetch(url, {method, headers, body: body && JSON.stringify(body)});
+  const data = res.status === 204 ? null : await res.json();
+  if (!res.ok) {
+    if (res.status === 401 && sessionStorage.token) { sessionStorage.clear(); view(); }
+    show(Object.entries(data).map(([k, v]) => k + ": " + v).join(" | "), "danger");
+    throw new Error(res.status);
+  }
+  return data;
+}
+function button(label, action) {
+  const b = document.createElement("button");
+  b.className = "btn btn-sm btn-outline-secondary me-2";
+  b.textContent = label;
+  b.onclick = action;
+  return b;
+}
+async function load() {
+  const tasks = await api("/tasks/?" + new URLSearchParams(new FormData(filters)));
+  $("list").replaceChildren(...tasks.map(t => {
+    const li = document.createElement("li"), text = document.createElement("div");
+    li.className = `list-group-item ${t.priority} ${t.status === "completed" ? "done" : ""}`;
+    const add = (tag, cls, value) => {
+      const el = document.createElement(tag);
+      el.className = cls;
+      el.textContent = value;
+      text.append(el);
+    };
+    add("h3", "h6 fw-bold mb-1 text-break", t.title);
+    add("p", "mb-2 text-break", t.description);
+    add("p", "small text-secondary mb-2", `Due ${t.due_date} · ${t.priority} priority · ${t.status}`);
+    li.append(text, button("Edit", () => {
+      editing = t.id;
+      for (const k of ["title", "description", "due_date", "priority", "status"]) taskForm.elements[k].value = t[k];
+    }), button("Delete", async () => {
+      await api(`/tasks/${t.id}/`, "DELETE");
+      taskForm.reset(); show("Task deleted"); load();
+    }));
+    if (t.status !== "completed") li.append(button("Mark completed", async () => {
+      await api(`/tasks/${t.id}/`, "PATCH", {status: "completed"});
+      show("Task completed"); load();
+    }));
+    return li;
+  }));
+}
+auth.onsubmit = async e => {
+  e.preventDefault();
+  const body = Object.fromEntries(new FormData(auth));
+  if (e.submitter.value === "register") {
+    await api("/api/register/", "POST", body);
+    show("Registered. You can log in now.");
+  } else {
+    sessionStorage.token = (await api("/api/login/", "POST", body)).access;
+    auth.reset(); show(""); view();
+  }
+};
+taskForm.onsubmit = async e => {
+  e.preventDefault();
+  await api(editing ? `/tasks/${editing}/` : "/tasks/", editing ? "PUT" : "POST", Object.fromEntries(new FormData(taskForm)));
+  taskForm.reset(); show("Task saved"); load();
+};
+taskForm.onreset = () => editing = null;
+filters.onsubmit = e => { e.preventDefault(); load(); };
+$("logout").onclick = () => { sessionStorage.clear(); taskForm.reset(); show(""); view(); };
+view();
+</script>
