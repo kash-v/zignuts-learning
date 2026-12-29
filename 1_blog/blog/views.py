@@ -22,20 +22,29 @@ class PostList(ListView):
 class PostDetail(DetailView):
     model = Post
 
-class PostCreate(LoginRequiredMixin, CreateView):
+class PostFormMixin(LoginRequiredMixin):
+    """Shared settings for creating and editing posts."""
+
     model = Post
     fields = ["title", "content", "image"]
 
+
+class PostCreate(PostFormMixin, CreateView):
     def form_valid(self, form):
         form.instance.author = self.request.user
         return super().form_valid(form)
 
-class OwnPosts(LoginRequiredMixin):
+
+class OwnPostsMixin(LoginRequiredMixin):
+    """Limit editing and deleting to the author's own posts."""
+
     def get_queryset(self):
         return Post.objects.filter(author=self.request.user)
 
-class PostUpdate(OwnPosts, UpdateView):
-    fields = ["title", "content", "image"]
 
-class PostDelete(OwnPosts, DeleteView):
+class PostUpdate(OwnPostsMixin, PostFormMixin, UpdateView):
+    pass
+
+
+class PostDelete(OwnPostsMixin, DeleteView):
     success_url = "/"

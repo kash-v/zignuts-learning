@@ -38,21 +38,38 @@
     </div></div>
   </section>
 </main>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Manrope:wght@400;500;700&display=swap">
 <style>
-  body { background:#eef0f8; color:#1e2233; min-height:100vh; }
-  h1 { font-weight:800; color:#4f46e5; }
-  #auth, #task, .list-group-item { background:#fff; border:0; border-radius:14px; box-shadow:0 4px 18px #1e22330f; }
-  #auth { max-width:380px; margin:3rem auto; padding:2rem; }
-  #task { padding:1.25rem; }
-  .btn-primary { background:#4f46e5; border-color:#4f46e5; }
-  .list-group { gap:.75rem; }
-  .list-group-item { border-left:5px solid #16a34a !important; padding:1rem 1.25rem; }
-  .list-group-item.medium { border-left-color:#d97706 !important; }
-  .list-group-item.high { border-left-color:#dc2626 !important; }
-  .done h3 { text-decoration:line-through; color:#777c8c; }
-  #list:empty::after { content:"No tasks to show."; text-align:center; color:#777c8c; padding:2rem; }
-  #filters { flex-wrap:wrap; gap:.5rem; }
-  #filters > * { flex:1 1 130px; width:auto; border-radius:8px !important; margin:0 !important; }
+  :root { --ink:#22302c; --muted:#77827e; --line:#e4e0d7; --accent:#2f5d50; --gold:#b08d57; }
+  body { background:linear-gradient(160deg,#faf8f3,#eef0ea); color:var(--ink); font-family:Manrope,system-ui,sans-serif; min-height:100vh; }
+  h1, h2, h3 { font-family:"Cormorant Garamond",Georgia,serif; }
+  h1 { text-align:center; font-size:3.2rem; font-weight:700; margin-bottom:2rem; }
+  h1::after { content:""; display:block; width:56px; height:2px; background:var(--gold); margin:.4rem auto 0; }
+  #auth, #task, .list-group-item { background:#fffefb; border:1px solid var(--line); border-radius:18px; box-shadow:0 14px 40px #22302c0d; }
+  #auth { max-width:400px; margin:2rem auto; padding:2.5rem; gap:1rem !important; }
+  #auth button { min-width:120px; }
+  #task { padding:1.5rem; gap:.85rem !important; }
+  #task h2 { font-size:1.6rem; margin:0; }
+  .form-control, .form-select { background-color:#fbfaf6; border-color:var(--line); border-radius:10px; padding:.65rem .9rem; }
+  .form-control:focus, .form-select:focus { border-color:var(--accent); box-shadow:0 0 0 3px #2f5d5026; }
+  .btn { border-radius:999px; padding:.5rem 1.25rem; font-weight:500; }
+  .btn-primary, .btn-primary:hover, .btn-primary:active { background:var(--accent) !important; border-color:var(--accent) !important; }
+  .btn-primary:hover { filter:brightness(1.15); }
+  .btn-outline-primary, .btn-outline-secondary { color:var(--accent); border-color:var(--line); background:transparent; }
+  .btn-outline-primary:hover, .btn-outline-secondary:hover { color:#fff; background:var(--accent); border-color:var(--accent); }
+  .alert { border:0; border-radius:12px; text-align:center; }
+  #filters { display:flex; flex-wrap:wrap; gap:.5rem; }
+  #filters > * { flex:1 1 130px; width:auto; margin:0 !important; border-radius:999px !important; }
+  .list-group { gap:1rem; }
+  .list-group-item { padding:1.25rem 1.5rem; border-left:4px solid #7d9c8b !important; border-top-width:1px !important; transition:transform .2s; }
+  .list-group-item:hover { transform:translateY(-2px); }
+  .list-group-item.medium { border-left-color:var(--gold) !important; }
+  .list-group-item.high { border-left-color:#a4544a !important; }
+  .list-group-item h3 { font-size:1.45rem !important; }
+  .list-group-item .text-secondary { color:var(--muted) !important; text-transform:capitalize; }
+  .done { opacity:.65; }
+  .done h3 { text-decoration:line-through; }
+  #list:empty::after { content:"Nothing here yet. Add a task to begin."; text-align:center; color:var(--muted); padding:3rem 1rem; }
 </style>
 <script>
 const $ = id => document.getElementById(id);
